@@ -1,0 +1,18 @@
+# Builds Miryoku for the Corne (crkbd rev1, Pro Micro) with the
+# keyboard-overlay layer reporting. Settings live in
+# users/manna-harbour_miryoku/custom_config.h and custom_rules.mk.
+
+name: 'Build Corne Overlay'
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - miryoku
+    paths:
+      - 'users/manna-harbour_miryoku/**'
+      - '.github/workflows/build-corne-overlay.yml'
+jobs:
+  build:
+    uses: ./.github/workflows/main.yml
+    with:
+      keyboard: '["crkbd"]'

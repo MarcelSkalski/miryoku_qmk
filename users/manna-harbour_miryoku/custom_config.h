@@ -5,3 +5,6 @@
 
 #pragma once
 
+
+// USB cable is plugged into the right half
+#define MASTER_RIGHT
