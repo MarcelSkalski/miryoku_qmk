@@ -7,6 +7,7 @@
 //   byte 3    command
 //
 //   host -> keyboard  OVL_CMD_HELLO (0x01): heartbeat, also requests the current state
+//     byte 4     host OS (OVL_HOST_MACOS = 1), used by miryoku_clipboard.c
 //   keyboard -> host  OVL_CMD_STATE (0x02):
 //     byte 4-7   layer_state          (uint32, little endian)
 //     byte 8-11  default_layer_state  (uint32, little endian)
@@ -18,6 +19,7 @@
 
 #include QMK_KEYBOARD_H
 #include "raw_hid.h"
+#include "miryoku_overlay.h"
 
 #define OVL_REPORT_SIZE 32
 #define OVL_MAGIC_0 'M'
@@ -26,9 +28,15 @@
 #define OVL_CMD_HELLO 0x01
 #define OVL_CMD_STATE 0x02
 #define OVL_HOST_TIMEOUT 3000
+#define OVL_HOST_MACOS 1
 
 static bool     ovl_host_seen = false;
 static uint32_t ovl_host_last = 0;
+static bool     ovl_mac       = false;
+
+bool ovl_host_is_mac(void) {
+    return ovl_mac;
+}
 
 static bool ovl_host_listening(void) {
     return ovl_host_seen && timer_elapsed32(ovl_host_last) < OVL_HOST_TIMEOUT;
@@ -74,6 +82,9 @@ void raw_hid_receive(uint8_t *data, uint8_t length) {
     if (data[3] == OVL_CMD_HELLO) {
         ovl_host_seen = true;
         ovl_host_last = timer_read32();
+        if (length > 4 && data[4] == OVL_HOST_MACOS) {
+            ovl_mac = true;
+        }
         ovl_send_state(layer_state, default_layer_state);
     }
 }
